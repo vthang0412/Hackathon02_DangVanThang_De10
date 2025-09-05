@@ -1,0 +1,61 @@
+import React, { useReducer } from "react";
+
+// Định nghĩa các action
+type Action =
+  | { type: "INCREMENT" }
+  | { type: "DECREMENT" }
+  | { type: "RESET" }
+  | { type: "SET"; payload: number };
+
+// State có dạng object
+interface State {
+  count: number;
+}
+
+// State khởi tạo
+const initialState: State = { count: 0 };
+
+// Reducer dùng switch-case
+function counterReducer(state: State, action: Action): State {
+  switch (action.type) {
+    case "INCREMENT":
+      return { count: state.count + 1 };
+    case "DECREMENT":
+      return { count: state.count - 1 };
+    case "RESET":
+      return { count: 0 };
+    case "SET":
+      return { count: action.payload };
+    default:
+      return state;
+  }
+}
+
+export default function Counter() {
+  const [state, dispatch] = useReducer(counterReducer, initialState);
+
+  return (
+    <div style={{ textAlign: "center", marginTop: "50px" }}>
+      <h1>Bộ đếm: {state.count}</h1>
+      <button onClick={() => dispatch({ type: "INCREMENT" })}>Tăng</button>
+      <button onClick={() => dispatch({ type: "DECREMENT" })}>Giảm</button>
+      <button onClick={() => dispatch({ type: "RESET" })}>Reset</button>
+      <button onClick={() => dispatch({ type: "SET", payload: 10 })}>
+        Đặt = 10
+      </button>
+    </div>
+  );
+}
+
+
+import React from "react";
+import Counter from "./Counter";
+
+export default function App() {
+  return (
+    <div>
+      <h2>Demo React Hook với switch-case</h2>
+      <Counter />
+    </div>
+  );
+}

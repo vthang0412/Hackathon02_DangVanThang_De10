@@ -1,0 +1,252 @@
+import { useState } from "react";
+import {
+  Navbar,
+  Nav,
+  Container,
+  Row,
+  Col,
+  Button,
+  Table,
+  Breadcrumb,
+  Form,
+  Modal,
+} from "react-bootstrap";
+import { Bell, PersonCircle, List, X, ArrowClockwise } from "react-bootstrap-icons";
+
+interface Employee {
+  key: string;
+  name: string;
+  age: number;
+  address: string;
+}
+
+export default function DefaultLayout() {
+  const [collapsed, setCollapsed] = useState(false);
+  const [employees, setEmployees] = useState<Employee[]>([
+    { key: "1", name: "Mike", age: 32, address: "10 Downing Street" },
+    { key: "2", name: "John", age: 42, address: "20 Oxford Street" },
+  ]);
+  const [search, setSearch] = useState("");
+
+  // State cho modal thêm/sửa
+  const [showModal, setShowModal] = useState(false);
+  const [editing, setEditing] = useState<Employee | null>(null);
+  const [form, setForm] = useState({ name: "", age: "", address: "" });
+
+  // Mở modal thêm mới
+  const handleAdd = () => {
+    setEditing(null);
+    setForm({ name: "", age: "", address: "" });
+    setShowModal(true);
+  };
+
+  // Mở modal sửa
+  const handleEdit = (emp: Employee) => {
+    setEditing(emp);
+    setForm({ name: emp.name, age: emp.age.toString(), address: emp.address });
+    setShowModal(true);
+  };
+
+  // Xóa
+  const handleDelete = (key: string) => {
+    setEmployees((prev) => prev.filter((e) => e.key !== key));
+  };
+
+  // Lưu (Thêm hoặc Cập nhật)
+  const handleSave = () => {
+    if (!form.name || !form.age || !form.address) {
+      alert("Vui lòng nhập đủ thông tin!");
+      return;
+    }
+    if (editing) {
+      // Cập nhật
+      setEmployees((prev) =>
+        prev.map((e) =>
+          e.key === editing.key ? { ...e, ...form, age: Number(form.age) } : e
+        )
+      );
+    } else {
+      // Thêm mới
+      setEmployees((prev) => [
+        ...prev,
+        { key: Date.now().toString(), name: form.name, age: Number(form.age), address: form.address },
+      ]);
+    }
+    setShowModal(false);
+  };
+
+  // Lọc theo search
+  const filtered = employees.filter((e) =>
+    e.name.toLowerCase().includes(search.toLowerCase())
+  );
+
+  return (
+    <Container fluid style={{ height: "100vh" }}>
+      <Row>
+        {/* Sidebar */}
+        <Col
+          xs={collapsed ? 1 : 2}
+          className="bg-dark text-white p-3 vh-100"
+          style={{ transition: "0.3s" }}
+        >
+          <Button
+            variant="outline-light"
+            size="sm"
+            onClick={() => setCollapsed(!collapsed)}
+            className="mb-3"
+          >
+            {collapsed ? <List /> : <X />}
+          </Button>
+          {!collapsed && (
+            <Nav className="flex-column">
+              <Nav.Link href="#" className="text-white">Tổng quan</Nav.Link>
+              <Nav.Link href="#" className="text-white">Quản lý tiền lương</Nav.Link>
+              <Nav.Link href="#" className="text-white">Quản lý nhân sự</Nav.Link>
+              <Nav.Link href="#" className="text-white">Quản lý đào tạo</Nav.Link>
+              <Nav.Link href="#" className="text-white">Quản lý tài liệu</Nav.Link>
+            </Nav>
+          )}
+        </Col>
+
+        {/* Main */}
+        <Col>
+          {/* Header */}
+          <Navbar bg="light" expand="lg" className="justify-content-between">
+            <div className="d-flex align-items-center">
+              <Button
+                variant="outline-secondary"
+                size="sm"
+                onClick={() => setCollapsed(!collapsed)}
+                className="me-2"
+              >
+                {collapsed ? <List /> : <X />}
+              </Button>
+              <Form.Control
+                type="search"
+                placeholder="Tìm kiếm..."
+                style={{ width: 300 }}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+              />
+            </div>
+            <div>
+              <Bell className="me-3" />
+              <PersonCircle />
+            </div>
+          </Navbar>
+
+          {/* Breadcrumb */}
+          <Breadcrumb className="p-3">
+            <Breadcrumb.Item href="#">Quản lý nhân sự</Breadcrumb.Item>
+            <Breadcrumb.Item active>Danh sách nhân viên</Breadcrumb.Item>
+          </Breadcrumb>
+
+          {/* Content */}
+          <Container fluid className="p-3 bg-light rounded">
+            <div className="d-flex justify-content-between align-items-center mb-3">
+              <h1 className="fw-bold">Nhân viên</h1>
+              <div className="d-flex flex-column align-items-end">
+                <Button variant="primary" className="mb-2" onClick={handleAdd}>
+                  Thêm mới nhân viên
+                </Button>
+                <div className="d-flex align-items-center">
+                  <Form.Control
+                    type="search"
+                    placeholder="Tìm kiếm..."
+                    className="me-2"
+                    style={{ width: 300 }}
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                  />
+                  <ArrowClockwise onClick={() => setSearch("")} style={{ cursor: "pointer" }} />
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <Table striped bordered hover>
+              <thead>
+                <tr>
+                  <th>Tên</th>
+                  <th>Tuổi</th>
+                  <th>Địa chỉ</th>
+                  <th>Hành động</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((item) => (
+                  <tr key={item.key}>
+                    <td>{item.name}</td>
+                    <td>{item.age}</td>
+                    <td>{item.address}</td>
+                    <td>
+                      <Button variant="warning" size="sm" className="me-2" onClick={() => handleEdit(item)}>
+                        Sửa
+                      </Button>
+                      <Button variant="danger" size="sm" onClick={() => handleDelete(item.key)}>
+                        Xóa
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+                {filtered.length === 0 && (
+                  <tr>
+                    <td colSpan={4} className="text-center">Không tìm thấy nhân viên</td>
+                  </tr>
+                )}
+              </tbody>
+            </Table>
+          </Container>
+
+          {/* Footer */}
+          <footer className="text-center py-3 bg-light mt-3">
+            React-Bootstrap ©{new Date().getFullYear()} Created by An
+          </footer>
+        </Col>
+      </Row>
+
+      {/* Modal thêm/sửa */}
+      <Modal show={showModal} onHide={() => setShowModal(false)}>
+        <Modal.Header closeButton>
+          <Modal.Title>{editing ? "Sửa nhân viên" : "Thêm mới nhân viên"}</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <Form>
+            <Form.Group className="mb-3">
+              <Form.Label>Tên</Form.Label>
+              <Form.Control
+                type="text"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Tuổi</Form.Label>
+              <Form.Control
+                type="number"
+                value={form.age}
+                onChange={(e) => setForm({ ...form, age: e.target.value })}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Địa chỉ</Form.Label>
+              <Form.Control
+                type="text"
+                value={form.address}
+                onChange={(e) => setForm({ ...form, address: e.target.value })}
+              />
+            </Form.Group>
+          </Form>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setShowModal(false)}>
+            Hủy
+          </Button>
+          <Button variant="primary" onClick={handleSave}>
+            {editing ? "Cập nhật" : "Thêm mới"}
+          </Button>
+        </Modal.Footer>
+      </Modal>
+    </Container>
+  );
+}
